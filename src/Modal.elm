@@ -3,7 +3,7 @@ module Modal exposing (Msg, State(..), UpdateResult, init, update, view)
 import Html exposing (Html, button, div, h2, h3, input, option, select, span, text)
 import Html.Attributes exposing (checked, class, classList, disabled, selected, type_, value)
 import Html.Events exposing (onClick, onInput)
-import Menu exposing (MenuItem)
+import Menu exposing (Catalog, MenuItem)
 import Okonomiyaki exposing (NoodleKind(..), NoodleSelection(..), Okonomiyaki, Topping, ToppingAddition, toNoodleKind)
 import Order exposing (OrderItemId)
 
@@ -113,24 +113,24 @@ update msg state =
 -- VIEW
 
 
-view : State -> Html Msg
-view state =
+view : Catalog -> State -> Html Msg
+view catalog state =
     case state of
         NotEditing ->
             text ""
 
         AddingNew okonomiyaki ->
-            editBaseModal True okonomiyaki
+            editBaseModal catalog True okonomiyaki
 
         Editing _ okonomiyaki ->
-            editBaseModal False okonomiyaki
+            editBaseModal catalog False okonomiyaki
 
         SelectingStandaloneItem menuItem qty maybeId ->
             standaloneItemModal menuItem qty maybeId
 
 
-editBaseModal : Bool -> Okonomiyaki -> Html Msg
-editBaseModal isNew okonomiyaki =
+editBaseModal : Catalog -> Bool -> Okonomiyaki -> Html Msg
+editBaseModal catalog isNew okonomiyaki =
     let
         totalPrice =
             Okonomiyaki.calculateTotal okonomiyaki
@@ -141,7 +141,7 @@ editBaseModal isNew okonomiyaki =
               div [ class "flex-shrink-0 border-b border-base-300 p-6" ]
                 [ div [ class "flex items-start justify-between mb-4" ]
                     [ h2 [ class "font-bold text-2xl" ]
-                        [ text (Okonomiyaki.baseName okonomiyaki) ]
+                        [ text (Menu.baseNameOf catalog (Okonomiyaki.baseKind okonomiyaki)) ]
                     , button
                         [ class "btn btn-ghost"
                         , onClick Cancel
@@ -221,7 +221,7 @@ standaloneItemModal menuItem qty maybeId =
                     [ div []
                         [ h2 [ class "font-bold text-2xl" ] [ text menuItem.name ]
                         , div [ class "text-sm text-base-content/70 mt-1" ]
-                            [ text ("¥" ++ String.fromInt menuItem.price) ]
+                            [ text ("¥" ++ String.fromInt (Menu.priceOf menuItem)) ]
                         ]
                     , button
                         [ class "btn btn-ghost"
@@ -273,7 +273,7 @@ standaloneItemModal menuItem qty maybeId =
                         [ class "btn btn-primary btn-block btn-lg rounded-full"
                         , onClick Confirm
                         ]
-                        [ text ("注文する（¥" ++ String.fromInt (menuItem.price * qty) ++ "）") ]
+                        [ text ("注文する（¥" ++ String.fromInt (Menu.priceOf menuItem * qty) ++ "）") ]
                 ]
             ]
         ]

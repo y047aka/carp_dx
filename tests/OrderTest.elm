@@ -1,7 +1,7 @@
 module OrderTest exposing (suite)
 
 import Expect
-import MenuData
+import Menu exposing (MenuCategory(..), Price(..))
 import Okonomiyaki
 import Order exposing (OrderItemContent(..))
 import Test exposing (..)
@@ -25,14 +25,14 @@ suite =
             , test "独立商品（焼き物）1つの注文" <|
                 \_ ->
                     Order.emptyOrder
-                        |> Order.update (Order.AddStandaloneItem MenuData.grilledKaki)
+                        |> Order.update (Order.AddStandaloneItem kaki)
                         |> Order.calculateTotal
                         |> Expect.equal 1500
             , test "独立商品（飲み物）2つの注文" <|
                 \_ ->
                     Order.emptyOrder
-                        |> Order.update (Order.AddStandaloneItem MenuData.drinkBeer)
-                        |> Order.update (Order.AddStandaloneItem MenuData.drinkBeer)
+                        |> Order.update (Order.AddStandaloneItem beer)
+                        |> Order.update (Order.AddStandaloneItem beer)
                         |> Order.calculateTotal
                         |> Expect.equal 1400
             , test "お好み焼き + 麺の注文" <|
@@ -69,8 +69,8 @@ suite =
                     in
                     Order.emptyOrder
                         |> Order.update (Order.AddBaseOrderItem { okonomiyaki = okonomiyaki, quantity = 1 })
-                        |> Order.update (Order.AddStandaloneItem MenuData.grilledKaki)
-                        |> Order.update (Order.AddStandaloneItem MenuData.drinkBeer)
+                        |> Order.update (Order.AddStandaloneItem kaki)
+                        |> Order.update (Order.AddStandaloneItem beer)
                         |> Order.calculateTotal
                         -- お好み焼き: 1000 + (100 + 100×2) + 250 + 300 = 1850
                         -- カキ焼き: 1500
@@ -87,7 +87,7 @@ suite =
                     Order.emptyOrder
                         |> Order.update (Order.AddBaseOrderItem { okonomiyaki = okonomiyaki, quantity = 1 })
                         |> Order.update (Order.IncrementQuantity 0)
-                        |> Order.update (Order.AddStandaloneItem MenuData.drinkBeer)
+                        |> Order.update (Order.AddStandaloneItem beer)
                         |> Order.calculateTotal
                         -- お好み焼き2つ: (1000 + (100 + 100×2)) × 2 = 2600
                         -- ビール: 700
@@ -105,19 +105,19 @@ suite =
             , test "独立商品を追加する" <|
                 \_ ->
                     Order.emptyOrder
-                        |> Order.update (Order.AddStandaloneItem MenuData.grilledKaki)
+                        |> Order.update (Order.AddStandaloneItem kaki)
                         |> .items
                         |> List.length
                         |> Expect.equal 1
             , test "同じ独立商品を複数回追加すると数量が増える" <|
                 \_ ->
                     Order.emptyOrder
-                        |> Order.update (Order.AddStandaloneItem MenuData.drinkBeer)
-                        |> Order.update (Order.AddStandaloneItem MenuData.drinkBeer)
+                        |> Order.update (Order.AddStandaloneItem beer)
+                        |> Order.update (Order.AddStandaloneItem beer)
                         |> .items
                         |> List.head
                         |> Maybe.map .content
-                        |> Expect.equal (Just (StandaloneOrder { menuItem = MenuData.drinkBeer, quantity = 2 }))
+                        |> Expect.equal (Just (StandaloneOrder { menuItem = beer, quantity = 2 }))
             , test "お好み焼きの数量を増やす" <|
                 \_ ->
                     Order.emptyOrder
@@ -163,3 +163,16 @@ suite =
                         |> Expect.equal 1300
             ]
         ]
+
+
+-- テスト用のメニュー項目（本番のメニュー一覧は public/menu.json 側で管理する）
+
+
+kaki : Menu.MenuItem
+kaki =
+    { id = "grilled-kaki", name = "カキ焼き", category = Grilled, price = FixedPrice 1500 }
+
+
+beer : Menu.MenuItem
+beer =
+    { id = "drink-beer", name = "ビール（瓶）", category = Drink, price = FixedPrice 700 }

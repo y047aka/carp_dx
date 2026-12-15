@@ -1,0 +1,40 @@
+{
+    "categories": [
+        {
+            "id": "base",
+            "name": "お好み焼き",
+            "items": [
+                { "id": "base-yasai", "name": "野菜入り", "baseKind": "yasai" },
+                { "id": "base-soba", "name": "そば入り", "baseKind": "soba" },
+                { "id": "base-udon", "name": "うどん入り", "baseKind": "udon" },
+                { "id": "base-zenbu-iri", "name": "全部入り", "baseKind": "zenbu-iri" }
+            ]
+        },
+        {
+            "id": "grilled",
+            "name": "焼き物",
+            "items": [
+                { "id": "grilled-kaki", "name": "カキ焼き", "price": 1500 },
+                { "id": "grilled-hotate", "name": "ホタテ焼き", "price": 1300 },
+                { "id": "grilled-ika", "name": "イカ焼き", "price": 1100 },
+                { "id": "grilled-negi-yaki", "name": "ネギ焼き", "price": 1100 },
+                { "id": "grilled-tonpei", "name": "とん平", "price": 1100 }
+            ]
+        },
+        {
+            "id": "drink",
+            "name": "飲み物",
+            "items": [
+                { "id": "drink-beer", "name": "ビール（瓶）", "price": 700 },
+                { "id": "drink-non-alcoholic-beer", "name": "ノンアルコールビール", "price": 650 },
+                { "id": "drink-lemon-bottle", "name": "島レモン", "price": 750 },
+                { "id": "drink-lemon-can", "name": "レモンサワー", "price": 650 },
+                { "id": "drink-highball", "name": "角ハイボール", "price": 750 },
+                { "id": "drink-oolong-high", "name": "ウーロンハイ", "price": 650 },
+                { "id": "drink-sake", "name": "日本酒", "price": 700 },
+                { "id": "drink-oolong-tea", "name": "ウーロン茶", "price": 400 },
+                { "id": "drink-coke", "name": "コーラ", "price": 400 }
+            ]
+        }
+    ]
+}

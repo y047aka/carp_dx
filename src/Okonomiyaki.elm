@@ -40,7 +40,9 @@ module Okonomiyaki exposing
 ## 設計方針
 
   - **責務分離**: このモジュールは `MenuItem` に依存しない。
-    `MenuItem` ↔ `BaseKind` の変換は `MenuData` モジュールが担う。
+    `MenuItem` ↔ `BaseKind` の変換は `Menu` モジュールが担う。
+    メニューの一覧（品名・固定価格・並び順）は外部 JSON（`public/menu.json`）側で管理し、
+    料金計算のルール（麺・トッピング・割引）はこのモジュール側で管理する。
   - **麺の選択**: 麺は `NoodleSelection` 型で表現する。
     「なし / そば / うどん / ちゃんぽん」の4択から1つを選び、数量を指定する。
     ちゃんぽんはそばとうどんを同量ずつ含む。

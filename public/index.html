@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="ja">
     <head>
         <meta charset="UTF-8" />
         <meta name="viewport" content="width=device-width, initial-scale=1.0" />
@@ -9,7 +9,21 @@
     <body>
         <script src="build/main.js"></script>
         <script>
-            const app = Elm.Main.init({ node: document.body });
+            // メニュー情報は public/menu.json で管理する。
+            // 読み込んで Elm の flags として渡し、Elm 側でデコード・検証する。
+            fetch("menu.json", { cache: "no-cache" })
+                .then(function (response) {
+                    if (!response.ok) {
+                        throw new Error("menu.json を取得できませんでした（HTTP " + response.status + "）");
+                    }
+                    return response.json();
+                })
+                .then(function (menu) {
+                    Elm.Main.init({ node: document.body, flags: menu });
+                })
+                .catch(function (error) {
+                    document.body.textContent = "メニューの読み込みに失敗しました: " + error.message;
+                });
         </script>
     </body>
 </html>

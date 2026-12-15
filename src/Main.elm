@@ -4,37 +4,63 @@ import Browser
 import Html exposing (Html, button, details, div, h1, h2, span, summary, text)
 import Html.Attributes exposing (class, classList, disabled)
 import Html.Events exposing (onClick)
-import Menu exposing (MenuCategory, MenuItem)
-import MenuData
+import Json.Decode as Decode
+import Menu exposing (Catalog, MenuCategory, MenuItem)
 import Modal
 import Okonomiyaki exposing (NoodleSelection(..), Okonomiyaki)
 import Order exposing (BaseOrderItem, Order, OrderItem, OrderItemContent(..), OrderItemId, StandaloneOrderItem)
 
 
-main : Program () Model Msg
+{-| メニューカタログ（`public/menu.json`）をフラグとして受け取る。
+
+`public/index.html` が JSON を読み込んで `Elm.Main.init` の `flags` に渡す。
+
+-}
+main : Program Decode.Value Model Msg
 main =
-    Browser.sandbox
+    Browser.element
         { init = init
         , update = update
         , view = view
+        , subscriptions = \_ -> Sub.none
         }
 
 
 type alias Model =
-    { currentOrder : Order
+    { menu : Result String Catalog
+    , currentOrder : Order
     , selectedCategory : MenuCategory
     , showCheckoutModal : Bool
     , editModalState : Modal.State
     }
 
 
-init : Model
-init =
-    { currentOrder = Order.emptyOrder
-    , selectedCategory = Menu.Base
-    , showCheckoutModal = False
-    , editModalState = Modal.init
-    }
+init : Decode.Value -> ( Model, Cmd Msg )
+init flags =
+    case Decode.decodeValue Menu.decodeCatalog flags |> Result.mapError Decode.errorToString of
+        Ok catalog ->
+            ( { menu = Ok catalog
+              , currentOrder = Order.emptyOrder
+              , selectedCategory =
+                    catalog
+                        |> List.head
+                        |> Maybe.map .category
+                        |> Maybe.withDefault Menu.Base
+              , showCheckoutModal = False
+              , editModalState = Modal.init
+              }
+            , Cmd.none
+            )
+
+        Err problem ->
+            ( { menu = Err problem
+              , currentOrder = Order.emptyOrder
+              , selectedCategory = Menu.Base
+              , showCheckoutModal = False
+              , editModalState = Modal.init
+              }
+            , Cmd.none
+            )
 
 
 type Msg
@@ -49,8 +75,19 @@ type Msg
     | OpenStandaloneModal MenuItem
 
 
-update : Msg -> Model -> Model
+{-| `Browser.element` の `update`。
+
+このアプリに非同期処理はない（メニュー JSON は起動時に flags で受け取る）ため、
+状態遷移自体は `updateModel` の純関数として維持する。
+
+-}
+update : Msg -> Model -> ( Model, Cmd Msg )
 update msg model =
+    ( updateModel msg model, Cmd.none )
+
+
+updateModel : Msg -> Model -> Model
+updateModel msg model =
     case msg of
         SelectCategory category ->
             { model | selectedCategory = category }
@@ -58,7 +95,7 @@ update msg model =
         AddMenuItem menuItem ->
             case menuItem.category of
                 Menu.Base ->
-                    case MenuData.menuItemToBaseKind menuItem of
+                    case Menu.baseKindOf menuItem of
                         Just kind ->
                             { model | editModalState = Modal.AddingNew (Okonomiyaki.init kind) }
 
@@ -139,6 +176,30 @@ update msg model =
 
 view : Model -> Html Msg
 view model =
+    case model.menu of
+        Err problem ->
+            menuErrorView problem
+
+        Ok catalog ->
+            appView catalog model
+
+
+{-| メニューカタログの読み込み・検証に失敗したときの画面。 -}
+menuErrorView : String -> Html Msg
+menuErrorView problem =
+    div [ class "min-h-screen bg-base-200 flex items-center justify-center p-6" ]
+        [ div [ class "card bg-base-100 shadow-xl max-w-md w-full" ]
+            [ div [ class "card-body" ]
+                [ h2 [ class "card-title text-error" ] [ text "メニューの読み込みに失敗しました" ]
+                , div [ class "text-sm opacity-70" ] [ text "public/menu.json を確認してください。" ]
+                , div [ class "alert alert-ghost text-xs whitespace-pre-wrap" ] [ text problem ]
+                ]
+            ]
+        ]
+
+
+appView : Catalog -> Model -> Html Msg
+appView catalog model =
     let
         total =
             Order.calculateTotal model.currentOrder
@@ -166,39 +227,34 @@ view model =
 
         -- カテゴリータブ
         , div [ class "tabs tabs-boxed bg-base-100 sticky top-16 z-10 p-2 shadow-md flex" ]
-            [ categoryTab Menu.Base model.selectedCategory
-            , categoryTab Menu.Grilled model.selectedCategory
-            , categoryTab Menu.Drink model.selectedCategory
-            ]
+            (List.map (categoryTab model.selectedCategory) catalog)
 
         -- メニューグリッド
         , div [ class "px-4 py-2 bg-base-100 divide-y divide-base-300" ]
-            (MenuData.allMenuItems
-                |> List.filter (\item -> item.category == model.selectedCategory)
+            (Menu.itemsIn model.selectedCategory catalog
                 |> List.map (menuItemCard model.currentOrder)
             )
 
         -- 会計モーダル
         , if model.showCheckoutModal then
-            checkoutModal model
+            checkoutModal catalog model
 
           else
             text ""
 
         -- 編集モーダル
-        , Html.map ModalMsg (Modal.view model.editModalState)
+        , Html.map ModalMsg (Modal.view catalog model.editModalState)
         ]
 
 
-categoryTab : MenuCategory -> MenuCategory -> Html Msg
-categoryTab category selectedCategory =
+categoryTab : MenuCategory -> Menu.Category -> Html Msg
+categoryTab selectedCategory category =
     button
         [ class "tab flex-1"
-        , classList [ ( "tab-active", category == selectedCategory ) ]
-        , onClick (SelectCategory category)
+        , classList [ ( "tab-active", category.category == selectedCategory ) ]
+        , onClick (SelectCategory category.category)
         ]
-        [ text (Menu.categoryName category)
-        ]
+        [ text category.name ]
 
 
 standaloneQuantity : Order -> MenuItem -> Int
@@ -223,7 +279,7 @@ standaloneQuantity order menuItem =
 
 baseQuantity : Order -> MenuItem -> Int
 baseQuantity order menuItem =
-    case MenuData.menuItemToBaseKind menuItem of
+    case Menu.baseKindOf menuItem of
         Nothing ->
             0
 
@@ -249,12 +305,12 @@ menuItemCard : Order -> MenuItem -> Html Msg
 menuItemCard order item =
     let
         priceText =
-            case MenuData.menuItemToBaseKind item of
-                Just kind ->
+            case item.price of
+                Menu.OkonomiyakiPrice kind ->
                     "¥" ++ String.fromInt (Okonomiyaki.calculateTotal (Okonomiyaki.init kind)) ++ "〜"
 
-                Nothing ->
-                    "¥" ++ String.fromInt item.price
+                Menu.FixedPrice amount ->
+                    "¥" ++ String.fromInt amount
 
         qty =
             case item.category of
@@ -273,7 +329,7 @@ menuItemCard order item =
                     OpenStandaloneModal item
 
         subBadges =
-            case MenuData.menuItemToBaseKind item of
+            case Menu.baseKindOf item of
                 Just kind ->
                     let
                         defaultOkonomiyaki =
@@ -354,19 +410,19 @@ hasItems model =
 
 
 
-orderItemView : OrderItem -> Html Msg
-orderItemView item =
+orderItemView : Catalog -> OrderItem -> Html Msg
+orderItemView catalog item =
     case item.content of
         BaseOrder baseOrderItem ->
-            baseOrderView item.id baseOrderItem
+            baseOrderView catalog item.id baseOrderItem
 
         StandaloneOrder standaloneItem ->
             standaloneOrderView item.id standaloneItem
 
 
 
-baseOrderView : OrderItemId -> BaseOrderItem -> Html Msg
-baseOrderView itemId baseOrderItem =
+baseOrderView : Catalog -> OrderItemId -> BaseOrderItem -> Html Msg
+baseOrderView catalog itemId baseOrderItem =
     let
         okonomiyaki =
             baseOrderItem.okonomiyaki
@@ -393,7 +449,7 @@ baseOrderView itemId baseOrderItem =
         [ div [ class "card-body p-4 gap-2" ]
             [ -- 行1: 品名 + 単価 + 編集ボタン + 数量コントロール
               orderItemHeaderRow itemId
-                (Okonomiyaki.baseName okonomiyaki)
+                (Menu.baseNameOf catalog (Okonomiyaki.baseKind okonomiyaki))
                 unitTotal
                 quantity
                 (Just (OpenEditModal itemId))
@@ -508,21 +564,21 @@ standaloneOrderView itemId item =
             [ -- 行1: 品名 + 単価 + 数量コントロール（編集ボタンなし）
               orderItemHeaderRow itemId
                 item.menuItem.name
-                item.menuItem.price
+                (Menu.priceOf item.menuItem)
                 item.quantity
                 Nothing
 
             -- 行2: 合計金額
             , div [ class "text-right" ]
                 [ span [ class "text-xl font-bold text-primary" ]
-                    [ text ("¥" ++ String.fromInt (item.menuItem.price * item.quantity)) ]
+                    [ text ("¥" ++ String.fromInt (Menu.priceOf item.menuItem * item.quantity)) ]
                 ]
             ]
         ]
 
 
-checkoutModal : Model -> Html Msg
-checkoutModal model =
+checkoutModal : Catalog -> Model -> Html Msg
+checkoutModal catalog model =
     let
         total =
             Order.calculateTotal model.currentOrder
@@ -539,7 +595,7 @@ checkoutModal model =
 
             -- 品目一覧（スクロール可能）
             , div [ class "flex-1 overflow-y-auto px-3 py-3 bg-base-300 space-y-3" ]
-                (List.map orderItemView model.currentOrder.items)
+                (List.map (orderItemView catalog) model.currentOrder.items)
 
             -- フッター（合計・ボタン）
             , div [ class "flex-shrink-0 p-4 border-t border-base-300" ]

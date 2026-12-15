@@ -281,6 +281,6 @@ calculateTotal order =
                         Okonomiyaki.calculateTotal baseOrderItem.okonomiyaki * baseOrderItem.quantity
 
                     StandaloneOrder standaloneItem ->
-                        standaloneItem.menuItem.price * standaloneItem.quantity
+                        Menu.priceOf standaloneItem.menuItem * standaloneItem.quantity
             )
         |> List.sum
