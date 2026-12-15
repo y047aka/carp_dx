@@ -29,17 +29,17 @@ import Okonomiyaki exposing (BaseKind(..))
 -- お好み焼きベース
 
 
-{-| 野菜入りお好み焼き（デフォルト麺なし、900円）。 -}
+{-| 野菜入りお好み焼き（デフォルト麺なし、1000円）。 -}
 baseYasai : MenuItem
 baseYasai =
     { id = "base-yasai"
     , name = "野菜入り"
-    , price = 950
+    , price = 1000
     , category = Base
     }
 
 
-{-| そば入りお好み焼き（1200円）。
+{-| そば入りお好み焼き（1300円）。
 
 `price` にそば1玉分の料金が含まれている。
 
@@ -48,12 +48,12 @@ baseSoba : MenuItem
 baseSoba =
     { id = "base-soba"
     , name = "そば入り"
-    , price = 1250
+    , price = 1300
     , category = Base
     }
 
 
-{-| うどん入りお好み焼き（1200円）。
+{-| うどん入りお好み焼き（1300円）。
 
 `price` にうどん1玉分の料金が含まれている。
 
@@ -62,16 +62,16 @@ baseUdon : MenuItem
 baseUdon =
     { id = "base-udon"
     , name = "うどん入り"
-    , price = 1250
+    , price = 1300
     , category = Base
     }
 
 
 {-| 全部入りお好み焼き（ベース600円）。
 
-麺の種類を選ばず、イカ・エビのトッピング込みで麺1玉時に1700円になる。
-価格計算: basePrice(600) + noodlePrice(100 + 100×qty) + toppingsPrice(800)
-例: そばまたはうどん1玉(qty=2): 600 + (100 + 100×2) + 800 = 1700円
+麺の種類を選ばず、イカ・エビのトッピング込みで麺1玉時に2000円になる。
+価格計算: basePrice(1000 - 割引300 = 700) + noodlePrice(100 + 100×qty) + toppingsPrice(1000)
+例: そばまたはうどん1玉(qty=2): 700 + (100 + 100×2) + 1000 = 2000円
 
 -}
 baseZenbuIri : MenuItem
@@ -163,7 +163,7 @@ drinkBeer : MenuItem
 drinkBeer =
     { id = "drink-beer"
     , name = "ビール（瓶）"
-    , price = 750
+    , price = 700
     , category = Drink
     }
 
@@ -172,7 +172,7 @@ drinkNonAlcoholicBeer : MenuItem
 drinkNonAlcoholicBeer =
     { id = "drink-non-alcoholic-beer"
     , name = "ノンアルコールビール"
-    , price = 600
+    , price = 650
     , category = Drink
     }
 
@@ -181,7 +181,7 @@ drinkLemonBottole : MenuItem
 drinkLemonBottole =
     { id = "drink-lemon-bottle"
     , name = "島レモン"
-    , price = 700
+    , price = 750
     , category = Drink
     }
 
@@ -190,7 +190,7 @@ drinkLemonCan : MenuItem
 drinkLemonCan =
     { id = "drink-lemon-can"
     , name = "レモンサワー"
-    , price = 600
+    , price = 650
     , category = Drink
     }
 
@@ -199,7 +199,7 @@ drinkHighBall : MenuItem
 drinkHighBall =
     { id = "drink-highball"
     , name = "角ハイボール"
-    , price = 700
+    , price = 750
     , category = Drink
     }
 
@@ -208,7 +208,7 @@ drinkOolongHigh : MenuItem
 drinkOolongHigh =
     { id = "drink-oolong-high"
     , name = "ウーロンハイ"
-    , price = 600
+    , price = 650
     , category = Drink
     }
 
@@ -217,7 +217,7 @@ drinkSake : MenuItem
 drinkSake =
     { id = "drink-sake"
     , name = "日本酒"
-    , price = 650
+    , price = 700
     , category = Drink
     }
 
@@ -226,7 +226,7 @@ drinkOolongTea : MenuItem
 drinkOolongTea =
     { id = "drink-oolong-tea"
     , name = "ウーロン茶"
-    , price = 300
+    , price = 400
     , category = Drink
     }
 
@@ -235,7 +235,7 @@ drinkCoke : MenuItem
 drinkCoke =
     { id = "drink-coke"
     , name = "コーラ"
-    , price = 300
+    , price = 400
     , category = Drink
     }
 

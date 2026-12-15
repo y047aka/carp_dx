@@ -237,37 +237,37 @@ zenbuIriPreset =
 
 toppingIkaten : Topping
 toppingIkaten =
-    { kind = ToppingKindIkaten, name = "イカ天", price = 200 }
+    { kind = ToppingKindIkaten, name = "イカ天", price = 250 }
 
 
 toppingMochi : Topping
 toppingMochi =
-    { kind = ToppingKindMochi, name = "もち", price = 200 }
+    { kind = ToppingKindMochi, name = "もち", price = 250 }
 
 
 toppingNegi : Topping
 toppingNegi =
-    { kind = ToppingKindNegi, name = "ねぎかけ", price = 250 }
+    { kind = ToppingKindNegi, name = "ねぎかけ", price = 300 }
 
 
 toppingGarlic : Topping
 toppingGarlic =
-    { kind = ToppingKindGarlic, name = "ニンニク", price = 250 }
+    { kind = ToppingKindGarlic, name = "ニンニク", price = 300 }
 
 
 toppingCheese : Topping
 toppingCheese =
-    { kind = ToppingKindCheese, name = "チーズ", price = 300 }
+    { kind = ToppingKindCheese, name = "チーズ", price = 350 }
 
 
 toppingSquid : Topping
 toppingSquid =
-    { kind = ToppingKindSquid, name = "イカ", price = 450 }
+    { kind = ToppingKindSquid, name = "イカ", price = 500 }
 
 
 toppingShrimp : Topping
 toppingShrimp =
-    { kind = ToppingKindShrimp, name = "エビ", price = 450 }
+    { kind = ToppingKindShrimp, name = "エビ", price = 500 }
 
 
 {-| 全トッピング一覧。UI のトッピング選択画面に使用する。 -}
@@ -555,7 +555,7 @@ init kind =
 
 {-| トッピングのバッジ一覧を生成する。
 
-全部入り条件を満たす場合、イカとエビを「イカ + エビ ¥500」に統合する。
+全部入り条件を満たす場合、イカとエビを「イカ + エビ ¥700」に統合する。
 
 -}
 toppingBadges : Okonomiyaki -> List ToppingBadge
@@ -571,7 +571,7 @@ toppingBadges okonomiyaki =
                     |> List.head
 
             combinedBadge =
-                { name = "イカ + エビ", price = 500 }
+                { name = "イカ + エビ", price = 700 }
 
             extraBadges =
                 case ( squidAddition, shrimpAddition ) of
@@ -614,7 +614,7 @@ toppingBadges okonomiyaki =
 {-| お好み焼き本体の基本料金（麺・トッピング抜き）。 -}
 baseOkonomiyakiPrice : Int
 baseOkonomiyakiPrice =
-    950
+    1000
 
 
 {-| 麺料金を計算する。麺なしの場合は 0 を返す。 -}
@@ -634,7 +634,7 @@ noodlePrice okonomiyaki =
 
 {-| お好み焼き1枚あたりの金額を計算する。
 
-計算式：`基本料金（950円） + 麺料金 + トッピング料金 - 割引`
+計算式：`基本料金（1000円） + 麺料金 + トッピング料金 - 割引`
 
 **麺の料金ルール：**
 
@@ -645,7 +645,7 @@ noodlePrice okonomiyaki =
 
 **割引ルール：**
 
-  - 全部入り（ZenbuIri）の場合、400円割引を適用する。
+  - 全部入り（ZenbuIri）の場合、300円割引を適用する。
 
 -}
 calculateTotal : Okonomiyaki -> Int
@@ -658,7 +658,7 @@ calculateTotal okonomiyaki =
 
         zenbuIriDiscount =
             if baseKind okonomiyaki == ZenbuIri then
-                400
+                300
 
             else
                 0
