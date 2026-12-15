@@ -26,10 +26,10 @@ suite =
             ]
         , describe "焼き物"
             [ testMenuItem "カキ焼き" 1500 grilledKaki
-            , testMenuItem "ホタテ焼き" 1000 grilledHotate
-            , testMenuItem "イカ焼き" 950 grilledIka
-            , testMenuItem "ネギ焼き" 1000 grilledNegiYaki
-            , testMenuItem "とん平" 1000 grilledTonpei
+            , testMenuItem "ホタテ焼き" 1300 grilledHotate
+            , testMenuItem "イカ焼き" 1100 grilledIka
+            , testMenuItem "ネギ焼き" 1100 grilledNegiYaki
+            , testMenuItem "とん平" 1100 grilledTonpei
             ]
         , describe "飲み物"
             [ testMenuItem "ビール（瓶）" 700 drinkBeer

@@ -123,7 +123,7 @@ grilledHotate : MenuItem
 grilledHotate =
     { id = "grilled-hotate"
     , name = "ホタテ焼き"
-    , price = 1000
+    , price = 1300
     , category = Grilled
     }
 
@@ -132,7 +132,7 @@ grilledIka : MenuItem
 grilledIka =
     { id = "grilled-ika"
     , name = "イカ焼き"
-    , price = 950
+    , price = 1100
     , category = Grilled
     }
 
@@ -141,7 +141,7 @@ grilledNegiYaki : MenuItem
 grilledNegiYaki =
     { id = "grilled-negi-yaki"
     , name = "ネギ焼き"
-    , price = 1000
+    , price = 1100
     , category = Grilled
     }
 
@@ -150,7 +150,7 @@ grilledTonpei : MenuItem
 grilledTonpei =
     { id = "grilled-tonpei"
     , name = "とん平"
-    , price = 1000
+    , price = 1100
     , category = Grilled
     }
 
